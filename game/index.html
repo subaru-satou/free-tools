@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星くずほうき便</title>
+<meta name="claude:search" content="夜空をほうきで飛ぶ小さな魔女を左右に動かし、落ちてくる星くずを集めて流れ星をよけるブラウザゲームの試作。60秒で何個集められるかを競い、最高記録が残る。紺色の夜空に金色の星が光る絵本風の画面。キャッチゲーム、よけゲー、カジュアルゲームに近い。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1433;--ink:#f6f1dc;--gold:#ffd166;--sub:#aab3d6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:16px max(4vw,16px) 32px}
+header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0;color:var(--gold);font-weight:800}
+.sub{color:var(--sub);margin:0 0 12px}
+.frame{position:relative;border-radius:18px;overflow:hidden;border:3px solid #2a3570;box-shadow:0 10px 0 #070b1f;touch-action:none;aspect-ratio:3/4;max-height:72vh;margin:0 auto}
+canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;font-weight:800;font-size:18px;pointer-events:none;text-shadow:0 2px 0 #000}
+.over{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(8,12,34,.72);gap:10px;padding:20px}
+.over h2{margin:0;font-size:30px;color:var(--gold)}
+.over p{margin:0}
+button{font:800 18px "M PLUS Rounded 1c",sans-serif;min-height:48px;padding:0 28px;border-radius:999px;border:0;background:var(--gold);color:#1b1640;cursor:pointer;justify-self:center}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ad{border:1.5px dashed #3a4580;color:var(--sub);text-align:center;padding:26px 12px;border-radius:12px;font-size:13px;margin:20px 0}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;color:var(--sub);font-size:15px}
+@media(max-width:620px){.how{grid-template-columns:minmax(0,1fr)}}
+.how b{color:var(--ink)}
+footer{color:var(--sub);font-size:13px;border-top:1px solid #2a3570;padding-top:12px;margin-top:20px}
+footer a{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>星くずほうき便</h1><span class="sub" id="best">最高記録 0</span></header>
+<p class="sub">60秒で、どれだけ星くずを集められる? 流れ星に3回当たったら終わり。</p>
+<div class="frame" id="frame">
+<canvas id="cv"></canvas>
+<div class="hud"><span id="sc">★ 0</span><span id="tl">60</span><span id="hp">♥♥♥</span></div>
+<div class="over" id="ov"><h2 id="ovt">星くずほうき便</h2><p id="ovm">←→キー、または画面をなぞって動かします</p><button id="go" type="button">はじめる</button></div>
+</div>
+
+<div class="ad">広告枠(公開後にここへ広告が入ります)</div>
+
+<div class="how">
+<div><b>動かし方</b><br>パソコンは←→キー、スマホは指でなぞると魔女がついてきます。</div>
+<div><b>星くず</b><br>金色は1点、たまに来る虹色は5点。続けて取るとコンボで点が増えます。</div>
+<div><b>流れ星</b><br>赤い尾の流れ星に当たるとハートが減ります。後半ほど速くなります。</div>
+</div>
+<footer>星くずほうき便 · <a href="../privacy.html">プライバシーポリシー</a></footer>
+</div>
+
+<script>
+{
+const cv=document.getElementById("cv"),cx=cv.getContext("2d"),fr=document.getElementById("frame");
+const $=i=>document.getElementById(i);
+let W=300,H=400,dpr=1;
+function size(){const r=fr.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+const ro=new ResizeObserver(size);ro.observe(fr);size();
+let best=0;try{best=+localStorage.getItem("hoki_best")||0}catch(e){}
+$("best").textContent="最高記録 "+best;
+const sky=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,t:Math.random()*6}));
+let P,items,score,hp,time,run=false,last=0,keys={},combo,spawnT,parts,hurtT;
+function reset(){P={x:.5,tx:null};items=[];parts=[];score=0;hp=3;time=60;combo=0;spawnT=0;hurtT=0}
+reset();
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){keys[e.key]=1;e.preventDefault()}});
+addEventListener("keyup",e=>{keys[e.key]=0});
+const point=e=>{const r=cv.getBoundingClientRect();P.tx=(e.clientX-r.left)/r.width};
+cv.addEventListener("pointerdown",e=>{point(e);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch")point(e)});
+cv.addEventListener("pointerup",()=>P.tx=null);
+$("go").addEventListener("click",()=>{reset();run=true;$("ov").style.display="none";last=performance.now();requestAnimationFrame(loop)});
+function spawn(){
+ const lv=1+(60-time)/30,r=Math.random();
+ if(r<.30*lv/1.5)items.push({k:"m",x:Math.random(),y:-.05,v:(.35+Math.random()*.25)*lv,w:(Math.random()-.5)*.15});
+ else if(r>.96)items.push({k:"r",x:Math.random()*.9+.05,y:-.05,v:.3});
+ else items.push({k:"s",x:Math.random()*.9+.05,y:-.05,v:.22+Math.random()*.12,a:Math.random()*6});
+}
+function loop(now){
+ if(!run)return;
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ time-=dt;if(time<=0)return end("時間切れ!");
+ const sp=1.1;
+ if(keys.ArrowLeft)P.x-=sp*dt;if(keys.ArrowRight)P.x+=sp*dt;
+ if(P.tx!=null)P.x+=(P.tx-P.x)*Math.min(1,dt*10);
+ P.x=Math.max(.06,Math.min(.94,P.x));
+ spawnT-=dt;if(spawnT<=0){spawn();spawnT=.38-(60-time)/60*.16}
+ hurtT=Math.max(0,hurtT-dt);
+ const py=.86;
+ items=items.filter(it=>{
+  it.y+=it.v*dt;if(it.w)it.x+=it.w*dt;if(it.a!=null)it.a+=dt*3;
+  const dx=(it.x-P.x)*W,dy=(it.y-py)*H;
+  if(Math.hypot(dx,dy)<(it.k==="m"?24:30)){
+   if(it.k==="m"){if(!hurtT){hp--;hurtT=1;combo=0;burst(it,"#ff6b6b");if(hp<=0){end("落ちちゃった…");}}return false}
+   combo++;const g=(it.k==="r"?5:1)+Math.floor(combo/10);score+=g;burst(it,it.k==="r"?"#9ff":"#ffd166");return false}
+  if(it.y>1.08){if(it.k!=="m")combo=0;return false}
+  return true});
+ parts=parts.filter(p=>(p.t-=dt)>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt});
+ $("sc").textContent="★ "+score+(combo>=10?" ×"+(1+Math.floor(combo/10)):"");
+ $("tl").textContent=Math.ceil(time);$("hp").textContent="♥".repeat(Math.max(0,hp))+"♡".repeat(3-Math.max(0,hp));
+ draw(now/1000);
+ if(run)requestAnimationFrame(loop);
+}
+function burst(it,c){for(let i=0;i<10;i++){const a=Math.random()*6.28;parts.push({x:it.x*W,y:it.y*H,vx:Math.cos(a)*90,vy:Math.sin(a)*90,t:.5,c})}}
+function star(x,y,r,a,c){cx.save();cx.translate(x,y);cx.rotate(a);cx.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r;cx.lineTo(Math.cos(i*Math.PI/5-Math.PI/2)*rr,Math.sin(i*Math.PI/5-Math.PI/2)*rr)}cx.closePath();cx.fillStyle=c;cx.fill();cx.restore()}
+function draw(t){
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1030");g.addColorStop(1,"#2b2f6e");cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ sky.forEach(s=>{cx.globalAlpha=.4+.6*Math.abs(Math.sin(t+s.t));cx.fillStyle="#fff";cx.fillRect(s.x*W,s.y*H,s.r,s.r)});cx.globalAlpha=1;
+ cx.fillStyle="#f6f1dc";cx.beginPath();cx.arc(W*.82,H*.12,26,0,7);cx.fill();cx.fillStyle="#0b1030";cx.beginPath();cx.arc(W*.82-10,H*.12-6,24,0,7);cx.fill();
+ cx.fillStyle="#141a45";cx.beginPath();cx.moveTo(0,H);for(let i=0;i<=8;i++)cx.lineTo(i/8*W,H*(.93-((i*37)%5)*.015));cx.lineTo(W,H);cx.fill();
+ cx.fillStyle="#ffd166";[[.12,.95],[.3,.93],[.55,.945],[.71,.935]].forEach(([x,y])=>cx.fillRect(x*W,y*H,4,5));
+ items.forEach(it=>{const x=it.x*W,y=it.y*H;
+  if(it.k==="m"){const tg=cx.createLinearGradient(x,y,x-it.w*120,y-60);tg.addColorStop(0,"rgba(255,107,107,.9)");tg.addColorStop(1,"rgba(255,107,107,0)");cx.strokeStyle=tg;cx.lineWidth=8;cx.lineCap="round";cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-it.w*120,y-60);cx.stroke();cx.fillStyle="#ffb0a0";cx.beginPath();cx.arc(x,y,9,0,7);cx.fill()}
+  else star(x,y,it.k==="r"?14:11,it.a||t,it.k==="r"?`hsl(${t*200%360},90%,70%)`:"#ffd166")});
+ parts.forEach(p=>{cx.globalAlpha=p.t*2;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,3,3)});cx.globalAlpha=1;
+ const x=P.x*W,y=.86*H;if(hurtT&&Math.floor(t*12)%2)return;
+ cx.save();cx.translate(x,y);cx.rotate(Math.sin(t*3)*.05);
+ cx.strokeStyle="#8b5a2b";cx.lineWidth=5;cx.lineCap="round";cx.beginPath();cx.moveTo(-34,8);cx.lineTo(26,2);cx.stroke();
+ cx.fillStyle="#e0b46a";cx.beginPath();cx.moveTo(26,2);cx.lineTo(42,-6);cx.lineTo(44,12);cx.closePath();cx.fill();
+ cx.fillStyle="#5b3fa8";cx.beginPath();cx.moveTo(-12,4);cx.lineTo(10,4);cx.lineTo(4,-20);cx.lineTo(-8,-20);cx.closePath();cx.fill();
+ cx.fillStyle="#ffe0c8";cx.beginPath();cx.arc(-2,-26,8,0,7);cx.fill();
+ cx.fillStyle="#2a1d5e";cx.beginPath();cx.moveTo(-16,-28);cx.lineTo(14,-28);cx.lineTo(-6,-54);cx.closePath();cx.fill();
+ cx.fillStyle="#ffd166";cx.fillRect(-10,-31,16,3);
+ cx.restore();
+}
+function end(msg){run=false;if(score>best){best=score;try{localStorage.setItem("hoki_best",best)}catch(e){}}
+ $("best").textContent="最高記録 "+best;$("ovt").textContent=msg;$("ovm").textContent="★ "+score+" 個  ·  最高記録 "+best;$("go").textContent="もう一回";$("ov").style.display="";}
+draw(0);
+}
+</script>
+</body>
+</html>

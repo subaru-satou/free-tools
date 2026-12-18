@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台本の読み上げ時間計算</title>
+<meta name="claude:search" content="台本や原稿を貼り付けると、文字数と読み上げにかかる時間をその場で計算する無料ツールの試作。話す速さを選べて、YouTubeのタイトルや概要欄、ショート動画の長さに収まるかも確かめられる。白地に黒い文字とミント色の大きな数字のシンプルな画面。文字数カウンター、原稿の秒数計算ツールに近い。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0d0c);--ink:light-dark(#0b0d0c,#f2f5f3);--sub:light-dark(#4a524e,#a9b3ae);--mint:light-dark(#b8f5d0,#1d5a3a);--line:light-dark(#dfe5e1,#26302b);--card:light-dark(#f5f8f6,#141816)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:18px}
+nav a{color:var(--sub);text-decoration:none;margin-inline-start:16px;font-size:15px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 8px}
+.lead{color:var(--sub);margin:0 0 20px;max-width:60ch}
+.main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:340px;font:16px/1.8 "Noto Sans JP",sans-serif;padding:16px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus,select:focus,button:focus-visible,input:focus{outline:3px solid #3ccf7f;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button,select,input{font:16px "Noto Sans JP",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink)}
+button{cursor:pointer}
+.big{background:var(--mint);border-radius:14px;padding:24px}
+.big .t{font:700 clamp(48px,8vw,76px)/1 "Space Grotesk",sans-serif}
+.big .u{font-size:15px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.box{background:var(--card);border-radius:10px;padding:14px}
+.box .n{font:700 28px/1.1 "Space Grotesk",sans-serif}
+.box .l{font-size:13px;color:var(--sub)}
+.fit{margin-top:14px;display:grid;gap:8px}
+.bar{background:var(--card);border-radius:8px;overflow:hidden;position:relative;height:36px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--mint)}
+.bar span{position:relative;display:flex;justify-content:space-between;padding:0 12px;line-height:36px;font-size:14px}
+.bar.over i{background:#f3a0a0}
+.ad{border:1.5px dashed var(--line);color:var(--sub);text-align:center;padding:28px 12px;border-radius:10px;font-size:13px;margin-block:20px}
+h2{font-size:24px;margin:0 0 10px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:720px){.how{grid-template-columns:minmax(0,1fr)}}
+.how p{margin:0;color:var(--sub)}
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+footer a{color:var(--sub)}
+.note{font-size:13px;color:var(--sub)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><b>台本ツール</b><nav><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav></div></header>
+
+<main class="band"><div class="wrap">
+<h1>台本の読み上げ時間計算</h1>
+<p class="lead">原稿を貼るだけで、文字数と読み上げにかかる時間がすぐ分かります。ナレーション、動画の台本、スピーチの長さ合わせに。</p>
+
+<div class="main">
+<div>
+<label for="txt" class="note">原稿(入力した内容はこの端末の中だけで計算します)</label>
+<textarea id="txt"></textarea>
+<div class="row">
+<label class="note" for="spd" style="align-self:center">話す速さ</label>
+<select id="spd">
+<option value="250">ゆっくり(1分250字)</option>
+<option value="300" selected>ふつう(1分300字)</option>
+<option value="350">やや早口(1分350字)</option>
+<option value="400">早口(1分400字)</option>
+<option value="c">自分で決める</option>
+</select>
+<input id="cus" type="number" min="100" max="800" value="320" aria-label="1分あたりの字数" style="width:110px;display:none">
+<button id="clr" type="button">消す</button>
+<button id="cpy" type="button">文字数をコピー</button>
+</div>
+</div>
+
+<div>
+<div class="big"><div class="u">読み上げ時間の目安</div><div class="t" id="tm">0:00</div><div class="u" id="tmsub"></div></div>
+<div class="grid">
+<div class="box"><div class="n" id="c1">0</div><div class="l">文字数(空白・改行を除く)</div></div>
+<div class="box"><div class="n" id="c2">0</div><div class="l">文字数(すべて)</div></div>
+<div class="box"><div class="n" id="c3">0</div><div class="l">行数</div></div>
+<div class="box"><div class="n" id="c4">0</div><div class="l">原稿用紙(400字)</div></div>
+</div>
+<div class="fit" id="fit"></div>
+<div class="row"><label class="note" for="goal" style="align-self:center">目標の長さ</label><input id="goal" type="number" min="5" max="3600" value="60" style="width:100px"><span class="note" style="align-self:center">秒 → <b id="need">300</b>字が目安</span></div>
+</div>
+</div>
+
+<div class="ad">広告枠(公開後にここへ広告が入ります)</div>
+
+<section id="how"><h2>使い方</h2>
+<div class="how">
+<div><b>1. 原稿を貼る</b><p>台本や原稿をそのまま貼り付けます。空白と改行は除いて数えます。</p></div>
+<div><b>2. 速さを選ぶ</b><p>ニュースの読み上げは1分300字前後が目安です。AI音声は「自分で決める」で合わせられます。</p></div>
+<div><b>3. 長さを合わせる</b><p>目標の秒数を入れると、あと何字削るか、足すかが分かります。</p></div>
+</div></section>
+
+<div class="ad">広告枠</div>
+
+<section id="faq"><h2>よくある質問</h2>
+<p><b>1分で何文字読める?</b><br>アナウンサーのニュース読みで1分300字前後と言われます。会話調やゆっくりした説明は250字前後です。</p>
+<p><b>ショート動画の台本は何文字?</b><br>60秒なら、ふつうの速さで300字ほどが目安です。間を入れるなら1割ほど減らしてください。</p>
+<p><b>入力した文章は送信されますか?</b><br>いいえ。計算はすべてこの画面の中で行い、どこにも送りません。</p>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap">台本ツール · <a href="../privacy.html">プライバシーポリシー</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const SAMPLE="(サンプル原稿)\nこんにちは。今日は、物語の中で何度も出てくる「黒い竜」について考えていきます。\n最初に結論を言うと、この竜はただの敵ではなく、世界の歴史そのものを背負った存在です。\nなぜそう言えるのか。三つの場面から順番に見ていきましょう。";
+const LIM=[["YouTube タイトル",100,"c2","字"],["ショート動画(60秒)",60,"sec","秒"],["X の投稿",140,"c2","字"]];
+let st={};
+try{st=JSON.parse(localStorage.getItem("daihon")||"{}")}catch(e){}
+$("txt").value=st.t??SAMPLE;$("spd").value=st.s??"300";$("cus").value=st.c??320;$("goal").value=st.g??60;
+const rate=()=>$("spd").value==="c"?Math.max(100,+$("cus").value||300):+$("spd").value;
+const fmt=s=>Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+function calc(){
+ const t=$("txt").value,r=rate();
+ $("cus").style.display=$("spd").value==="c"?"":"none";
+ const c1=t.replace(/\s/g,"").length,c2=t.replace(/\n/g,"").length;
+ const sec=c1/r*60;
+ $("c1").textContent=c1;$("c2").textContent=c2;
+ $("c3").textContent=t?t.split("\n").length:0;
+ $("c4").textContent=(c1/400).toFixed(1);
+ $("tm").textContent=fmt(sec);
+ $("tmsub").textContent="1分"+r+"字で計算 · 約"+Math.round(sec)+"秒";
+ const v={c2,sec};
+ $("fit").innerHTML=LIM.map(([n,max,k,u])=>{const x=v[k],p=Math.min(100,x/max*100);return `<div class="bar${x>max?" over":""}"><i style="width:${p}%"></i><span><b>${n}</b><span>${Math.round(x)} / ${max}${u}</span></span></div>`}).join("");
+ const g=+$("goal").value||0,need=Math.round(g*r/60);
+ $("need").textContent=need+(c1?`(今は${c1>need?c1-need+"字多い":need-c1+"字少ない"})`:"");
+ try{localStorage.setItem("daihon",JSON.stringify({t,s:$("spd").value,c:$("cus").value,g:$("goal").value}))}catch(e){}
+}
+["txt","spd","cus","goal"].forEach(i=>$(i).addEventListener("input",calc));
+$("clr").addEventListener("click",()=>{$("txt").value="";calc();$("txt").focus()});
+$("cpy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("c1").textContent+"字 / "+$("tm").textContent);$("cpy").textContent="コピーしました"}catch(e){$("cpy").textContent="コピーできませんでした"}setTimeout(()=>$("cpy").textContent="文字数をコピー",1500)});
+calc();
+}
+</script>
+</body>
+</html>
