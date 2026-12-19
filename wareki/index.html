@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>和暦・西暦 変換と年齢早見表(令和・平成・昭和)</title>
+<meta name="description" content="西暦と和暦(令和・平成・昭和・大正・明治)を相互に変換し、生まれ年から今年の年齢と干支がすぐ分かる無料の早見表です。登録不要、ブラウザだけで動きます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0d0c);--ink:light-dark(#0b0d0c,#f2f5f3);--sub:light-dark(#4a524e,#a9b3ae);--mint:light-dark(#b8f5d0,#1d5a3a);--line:light-dark(#dfe5e1,#26302b);--card:light-dark(#f5f8f6,#141816)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:18px}
+nav a{color:var(--sub);text-decoration:none;margin-inline-start:16px;font-size:15px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 8px}
+.lead{color:var(--sub);margin:0 0 20px;max-width:60ch}
+.main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:340px;font:16px/1.8 "Noto Sans JP",sans-serif;padding:16px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus,select:focus,button:focus-visible,input:focus{outline:3px solid #3ccf7f;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button,select,input{font:16px "Noto Sans JP",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink)}
+button{cursor:pointer}
+.big{background:var(--mint);border-radius:14px;padding:24px}
+.big .t{font:700 clamp(48px,8vw,76px)/1 "Space Grotesk",sans-serif}
+.big .u{font-size:15px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.box{background:var(--card);border-radius:10px;padding:14px}
+.box .n{font:700 28px/1.1 "Space Grotesk",sans-serif}
+.box .l{font-size:13px;color:var(--sub)}
+.fit{margin-top:14px;display:grid;gap:8px}
+.bar{background:var(--card);border-radius:8px;overflow:hidden;position:relative;height:36px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--mint)}
+.bar span{position:relative;display:flex;justify-content:space-between;padding:0 12px;line-height:36px;font-size:14px}
+.bar.over i{background:#f3a0a0}
+.ad{border:1.5px dashed var(--line);color:var(--sub);text-align:center;padding:28px 12px;border-radius:10px;font-size:13px;margin-block:20px}
+h2{font-size:24px;margin:0 0 10px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:720px){.how{grid-template-columns:minmax(0,1fr)}}
+.how p{margin:0;color:var(--sub)}
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+footer a{color:var(--sub)}
+.note{font-size:13px;color:var(--sub)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{position:sticky;top:0;background:var(--bg);font-size:13px;color:var(--sub)}
+tr.now td{background:var(--mint)}
+.tbl{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.ans{font:700 clamp(28px,5vw,40px)/1.2 "Noto Sans JP",sans-serif;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><b>和暦・年齢早見表</b><nav><a href="../">ほかの道具</a><a href="#table">早見表</a><a href="#faq">よくある質問</a></nav></div></header>
+
+<main class="band"><div class="wrap">
+<h1>和暦・西暦 変換と年齢早見表</h1>
+<p class="lead">西暦と和暦(令和・平成・昭和・大正・明治)をすぐに変換できます。生まれ年を選べば、今年の年齢と干支も分かります。履歴書や書類の記入に。</p>
+
+<div class="main">
+<div>
+<div class="box">
+<label class="note" for="sy">西暦から和暦へ</label>
+<div class="row"><input id="sy" type="number" min="1868" max="2100" style="width:140px" aria-label="西暦"><span class="note" style="align-self:center">年</span></div>
+<div class="ans" id="sya">-</div>
+</div>
+<div class="box" style="margin-top:12px">
+<label class="note" for="era">和暦から西暦へ</label>
+<div class="row"><select id="era" aria-label="元号"></select><input id="ey" type="number" min="1" max="99" style="width:100px" aria-label="年"><span class="note" style="align-self:center">年</span></div>
+<div class="ans" id="eya">-</div>
+</div>
+</div>
+
+<div>
+<div class="big"><div class="u">生まれ年から年齢を出す</div>
+<div class="row"><input id="by" type="number" min="1900" max="2100" style="width:140px" aria-label="生まれた年(西暦)"><span class="u" style="align-self:center">年生まれ</span></div>
+<div class="t" id="age">-</div><div class="u" id="agesub"></div></div>
+<p class="note">年齢は、この端末の日付(<span id="today"></span>)を基準にしています。入力した内容はどこにも送りません。</p>
+</div>
+</div>
+
+<div class="ad">広告枠(公開後にここへ広告が入ります)</div>
+
+<section id="table"><h2>年齢早見表(<span id="ty"></span>年版)</h2>
+<p class="note">「誕生日後」は今年の誕生日を迎えた後の満年齢、「誕生日前」は迎える前の満年齢です。改元の年は両方の元号を載せています。</p>
+<div class="tbl"><table><thead><tr><th>西暦</th><th>和暦</th><th>干支</th><th>誕生日後</th><th>誕生日前</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+
+<div class="ad">広告枠</div>
+
+<section id="faq"><h2>よくある質問</h2>
+<p><b>令和元年は西暦何年?</b><br>2019年です。2019年5月1日から令和で、4月30日までは平成31年です。</p>
+<p><b>平成と昭和の境目はいつ?</b><br>1989年1月7日までが昭和64年、1月8日からが平成元年です。</p>
+<p><b>和暦の計算のコツは?</b><br>令和は西暦から2018、平成は1988、昭和は1925を引くと和暦の年になります。</p>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap">和暦・年齢早見表 · <a href="../">ほかの道具</a> · <a href="../privacy.html">プライバシーポリシー</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// 元号: 名前, 始まりの西暦年, 始まりの月日
+const ERA=[["令和",2019,"5月1日"],["平成",1989,"1月8日"],["昭和",1926,"12月25日"],["大正",1912,"7月30日"],["明治",1868,"1月1日"]];
+const ETO="子丑寅卯辰巳午未申酉戌亥";
+const now=new Date(),Y=now.getFullYear();
+const yy=n=>n===1?"元":n;
+function wareki(y){ // その年に使われた元号を新しい順に
+ const out=[];
+ for(const[e,s,d]of ERA){if(y>=s){out.push(e+yy(y-s+1)+"年");if(y>s||e==="明治")break;}}
+ return out;
+}
+const eto=y=>ETO[((y-4)%12+12)%12];
+$("era").innerHTML=ERA.map(([e])=>`<option>${e}</option>`).join("");
+$("today").textContent=`${Y}年${now.getMonth()+1}月${now.getDate()}日`;
+$("ty").textContent=Y;
+function conv(){
+ const s=+$("sy").value;
+ if(s>=1868&&s<=2100){const w=wareki(s);$("sya").textContent=w.join(" / ")+(w.length>1?"(改元の年)":"");}else $("sya").textContent="-";
+ const i=$("era").selectedIndex,n=+$("ey").value,[e,start]=ERA[i];
+ if(n>=1){const y=start+n-1,end=i>0?ERA[i-1][1]:9999;$("eya").textContent=y>end?`${e}は${end-start+1}年まで`:`西暦${y}年`;}else $("eya").textContent="-";
+ const b=+$("by").value;
+ if(b>=1900&&b<=Y){$("age").textContent=(Y-b)+"歳";$("agesub").textContent=`今年の誕生日前は${Math.max(0,Y-b-1)}歳 · ${wareki(b).join("/")} · ${eto(b)}年`;}
+ else{$("age").textContent="-";$("agesub").textContent="";}
+}
+["sy","era","ey","by"].forEach(i=>$(i).addEventListener("input",conv));
+$("sy").value=Y;$("ey").value=Y-2018;$("by").value=2000;conv();
+let h="";
+for(let y=Y;y>=1926;y--)h+=`<tr${y===Y?' class="now"':""}><td>${y}年</td><td>${wareki(y).join("<br>")}</td><td>${eto(y)}</td><td>${Y-y}歳</td><td>${y===Y?"-":(Y-y-1)+"歳"}</td></tr>`;
+$("tb").innerHTML=h;
+}
+</script>
+</body>
+</html>
