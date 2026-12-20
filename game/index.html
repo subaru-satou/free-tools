@@ -23,7 +23,7 @@ canvas{display:block;width:100%;height:100%}
 .over p{margin:0}
 button{font:800 18px "M PLUS Rounded 1c",sans-serif;min-height:48px;padding:0 28px;border-radius:999px;border:0;background:var(--gold);color:#1b1640;cursor:pointer;justify-self:center}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.ad{border:1.5px dashed #3a4580;color:var(--sub);text-align:center;padding:26px 12px;border-radius:12px;font-size:13px;margin:20px 0}
+.ad{text-align:center;margin:20px 0;min-height:250px}.ad-label{font-size:11px;opacity:.6;margin-bottom:4px}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;color:var(--sub);font-size:15px}
 @media(max-width:620px){.how{grid-template-columns:minmax(0,1fr)}}
 .how b{color:var(--ink)}
@@ -41,7 +41,7 @@ footer a{color:var(--sub)}
 <div class="over" id="ov"><h2 id="ovt">星くずほうき便</h2><p id="ovm">←→キー、または画面をなぞって動かします</p><button id="go" type="button">はじめる</button></div>
 </div>
 
-<div class="ad">広告枠(公開後にここへ広告が入ります)</div>
+<div class="ad"><div class="ad-label">スポンサーリンク</div><!-- admax --><script>(function(){var id=window.matchMedia("(max-width: 767px)").matches?"315ed0d5ee9e84a8cc2454a1a5d31865":"9457b8108b75078dcaf32fe64f576a1d";document.write('<script src="https://adm.shinobi.jp/s/'+id+'"><\/script>');})();</script><!-- admax --></div>
 
 <div class="how">
 <div><b>動かし方</b><br>パソコンは←→キー、スマホは指でなぞると魔女がついてきます。</div>
