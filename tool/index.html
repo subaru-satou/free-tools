@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>台本の読み上げ時間計算</title>
+<meta name="description" content="原稿を貼るだけで、文字数と読み上げにかかる時間が分かる無料ツールです。話す速さを選べて、ショート動画60秒に収まるかも確かめられます。登録不要。">
+<link rel="canonical" href="https://subaru-satou.github.io/free-tools/tool/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="台本の読み上げ時間計算">
+<meta property="og:description" content="原稿を貼るだけで、文字数と読み上げにかかる時間が分かる無料ツールです。話す速さを選べて、ショート動画60秒に収まるかも確かめられます。登録不要。">
+<meta property="og:url" content="https://subaru-satou.github.io/free-tools/tool/">
 <meta name="claude:search" content="台本や原稿を貼り付けると、文字数と読み上げにかかる時間をその場で計算する無料ツールの試作。話す速さを選べて、YouTubeのタイトルや概要欄、ショート動画の長さに収まるかも確かめられる。白地に黒い文字とミント色の大きな数字のシンプルな画面。文字数カウンター、原稿の秒数計算ツールに近い。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
@@ -49,10 +55,11 @@ footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px}
 footer a{color:var(--sub)}
 .note{font-size:13px;color:var(--sub)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.more{margin:0;padding-left:1.2em}.more li{padding:6px 0}.more a{color:var(--ink)}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap"><b>台本ツール</b><nav><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav></div></header>
+<header class="band"><div class="wrap"><b>台本ツール</b><nav><a href="../">ほかの道具</a><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav></div></header>
 
 <main class="band"><div class="wrap">
 <h1>台本の読み上げ時間計算</h1>
@@ -106,9 +113,12 @@ footer a{color:var(--sub)}
 <p><b>ショート動画の台本は何文字?</b><br>60秒なら、ふつうの速さで300字ほどが目安です。間を入れるなら1割ほど減らしてください。</p>
 <p><b>入力した文章は送信されますか?</b><br>いいえ。計算はすべてこの画面の中で行い、どこにも送りません。</p>
 </section>
+
+<section id="more"><h2>ほかの道具</h2>
+<ul class="more"><li><a href="../wareki/">和暦・西暦 変換と年齢早見表</a></li><li><a href="../nissuu/">日数計算</a></li><li><a href="../zei/">消費税・割引計算</a></li><li><a href="../warikan/">割り勘計算</a></li><li><a href="../game/">星くずほうき便(ミニゲーム)</a></li></ul></section>
 </div></main>
 
-<footer class="band"><div class="wrap">台本ツール · <a href="../privacy.html">プライバシーポリシー</a></div></footer>
+<footer class="band"><div class="wrap">台本ツール · <a href="../">ほかの道具</a> · <a href="../privacy.html">プライバシーポリシー</a></div></footer>
 
 <script>
 {
@@ -119,7 +129,7 @@ let st={};
 try{st=JSON.parse(localStorage.getItem("daihon")||"{}")}catch(e){}
 $("txt").value=st.t??SAMPLE;$("spd").value=st.s??"300";$("cus").value=st.c??320;$("goal").value=st.g??60;
 const rate=()=>$("spd").value==="c"?Math.max(100,+$("cus").value||300):+$("spd").value;
-const fmt=s=>Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 function calc(){
  const t=$("txt").value,r=rate();
  $("cus").style.display=$("spd").value==="c"?"":"none";
