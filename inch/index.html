@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>インチ・センチ換算(テレビ・モニターの画面サイズも)</title>
+<link rel="canonical" href="https://subaru-satou.github.io/free-tools/inch/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="インチ・センチ換算(テレビ・モニターの画面サイズも)">
+<meta property="og:description" content="インチとセンチ、フィートとメートルを換算します。テレビやモニターの「◯インチ」から、画面の横幅と高さ(16:9・16:10・4:3)も計算できる無料ツールです。登録不要。">
+<meta property="og:url" content="https://subaru-satou.github.io/free-tools/inch/">
+<meta name="description" content="インチとセンチ、フィートとメートルを換算します。テレビやモニターの「◯インチ」から、画面の横幅と高さ(16:9・16:10・4:3)も計算できる無料ツールです。登録不要。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0d0c);--ink:light-dark(#0b0d0c,#f2f5f3);--sub:light-dark(#4a524e,#a9b3ae);--mint:light-dark(#b8f5d0,#1d5a3a);--line:light-dark(#dfe5e1,#26302b);--card:light-dark(#f5f8f6,#141816)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:18px}
+nav a{color:var(--sub);text-decoration:none;margin-inline-start:16px;font-size:15px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 8px}
+.lead{color:var(--sub);margin:0 0 20px;max-width:60ch}
+.main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:340px;font:16px/1.8 "Noto Sans JP",sans-serif;padding:16px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus,select:focus,button:focus-visible,input:focus{outline:3px solid #3ccf7f;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button,select,input{font:16px "Noto Sans JP",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink)}
+button{cursor:pointer}
+.big{background:var(--mint);border-radius:14px;padding:24px}
+.big .t{font:700 clamp(48px,8vw,76px)/1 "Space Grotesk",sans-serif}
+.big .u{font-size:15px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.box{background:var(--card);border-radius:10px;padding:14px}
+.box .n{font:700 28px/1.1 "Space Grotesk",sans-serif}
+.box .l{font-size:13px;color:var(--sub)}
+.fit{margin-top:14px;display:grid;gap:8px}
+.bar{background:var(--card);border-radius:8px;overflow:hidden;position:relative;height:36px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--mint)}
+.bar span{position:relative;display:flex;justify-content:space-between;padding:0 12px;line-height:36px;font-size:14px}
+.bar.over i{background:#f3a0a0}
+.ad{text-align:center;margin:20px 0;min-height:250px}.ad-label{font-size:11px;opacity:.6;margin-bottom:4px}
+h2{font-size:24px;margin:0 0 10px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:720px){.how{grid-template-columns:minmax(0,1fr)}}
+.how p{margin:0;color:var(--sub)}
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+footer a{color:var(--sub)}
+.note{font-size:13px;color:var(--sub)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.more{margin:0;padding-left:1.2em}.more li{padding:6px 0}.more a{color:var(--ink)}
+</style>
+<style>
+.ans{font:700 clamp(26px,4.5vw,38px)/1.2 "Noto Sans JP",sans-serif;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><b>インチ・センチ換算</b><nav><a href="../">ほかの道具</a><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav></div></header>
+
+<main class="band"><div class="wrap">
+<h1>インチ・センチ換算</h1>
+<p class="lead">インチとセンチを行き来できます。テレビやスマホの画面サイズから、実際の横と縦の長さも分かります。</p>
+
+<div class="main">
+<div><div class="box"><b>長さの換算</b>
+<div class="row"><input id="v" type="number" min="0" step="0.01" value="10" style="width:130px" aria-label="長さ"><select id="u" aria-label="単位"><option value="in">インチ</option><option value="cm">センチ</option><option value="ft">フィート</option><option value="m">メートル</option></select></div>
+</div>
+<div class="box" style="margin-top:12px"><b>画面サイズ</b>
+<div class="row"><input id="d" type="number" min="0" step="0.1" value="55" style="width:110px" aria-label="画面の対角(インチ)"><span class="note" style="align-self:center">インチ</span><select id="ar" aria-label="縦横比"><option value="16:9">16:9(テレビ・多くのモニター)</option><option value="16:10">16:10</option><option value="4:3">4:3</option><option value="21:9">21:9(横長)</option></select></div>
+<div class="ans" id="sz">-</div><div class="note" id="szs"></div>
+</div></div>
+<div>
+<div class="big"><div class="u">センチ</div><div class="t" id="big">0</div><div class="u" id="bsub"></div></div>
+<div class="grid">
+<div class="box"><div class="n" id="oin">0</div><div class="l">インチ</div></div>
+<div class="box"><div class="n" id="ocm">0</div><div class="l">センチ</div></div>
+<div class="box"><div class="n" id="oft">0</div><div class="l">フィート</div></div>
+<div class="box"><div class="n" id="om">0</div><div class="l">メートル</div></div>
+</div><p class="note">1インチ=2.54センチ、1フィート=12インチ=30.48センチです。</p></div></div>
+
+<div class="ad"><div class="ad-label">スポンサーリンク</div><!-- admax --><script>(function(){var id=window.matchMedia("(max-width: 767px)").matches?"315ed0d5ee9e84a8cc2454a1a5d31865":"9457b8108b75078dcaf32fe64f576a1d";document.write('<script src="https://adm.shinobi.jp/s/'+id+'"><\/script>');})();</script><!-- admax --></div>
+
+<section id="how"><h2>使い方</h2>
+<div class="how">
+<div><b>1. 長さを入れる</b><p>数と単位を選ぶと、ほかの単位にまとめて換算します。</p></div>
+<div><b>2. 画面サイズを入れる</b><p>テレビやモニターの◯インチと縦横比を選びます。</p></div>
+<div><b>3. 置き場所を考える</b><p>画面の横幅と高さがセンチで出るので、棚や壁に合うか分かります。</p></div>
+</div></section>
+
+<div class="ad"><div class="ad-label">スポンサーリンク</div><!-- admax --><script>(function(){var id=window.matchMedia("(max-width: 767px)").matches?"315ed0d5ee9e84a8cc2454a1a5d31865":"9457b8108b75078dcaf32fe64f576a1d";document.write('<script src="https://adm.shinobi.jp/s/'+id+'"><\/script>');})();</script><!-- admax --></div>
+
+<section id="faq"><h2>よくある質問</h2>
+<p><b>1インチは何センチ?</b><br>ちょうど2.54センチです。10インチは25.4センチです。</p>
+<p><b>55インチのテレビの横幅は?</b><br>16:9なら画面の横幅は約121.8センチ、高さは約68.5センチです。枠の分はこれより大きくなります。</p>
+<p><b>「インチ」は画面のどこの長さ?</b><br>画面の対角線(左下から右上まで)の長さです。</p>
+</section>
+
+<section id="more"><h2>ほかの道具</h2>
+<ul class="more"><li><a href="../tool/">台本の読み上げ時間計算</a></li><li><a href="../wareki/">和暦・西暦 変換と年齢早見表</a></li><li><a href="../nissuu/">日数計算</a></li><li><a href="../zei/">消費税・割引計算</a></li><li><a href="../warikan/">割り勘計算</a></li><li><a href="../age/">年齢計算</a></li><li><a href="../kyuyo/">時給・月給・年収の換算</a></li><li><a href="../bmi/">BMI・適正体重の計算</a></li><li><a href="../percent/">パーセント計算</a></li><li><a href="../tsubo/">坪・平米・畳の換算</a></li><li><a href="../jikan/">勤務時間・時間の足し算</a></li><li><a href="../loan/">ローン返済計算</a></li><li><a href="../tsumitate/">積立・複利計算</a></li><li><a href="../suimin/">睡眠時間計算</a></li><li><a href="../game/">星くずほうき便(ミニゲーム)</a></li></ul></section>
+</div></main>
+
+<footer class="band"><div class="wrap">インチ・センチ換算 · <a href="../">ほかの道具</a> · <a href="../privacy.html">プライバシーポリシー</a></div></footer>
+
+<script>
+const IN={in:1,cm:1/2.54,ft:12,m:100/2.54};
+const F={toIn:(v,u)=>v*IN[u],from:(i,u)=>i/IN[u],screen:(d,ar)=>{const[w,h]=ar.split(":").map(Number);const k=d/Math.hypot(w,h);return{w:w*k*2.54,h:h*k*2.54}}};
+if(typeof document!=="undefined"){
+const $=i=>document.getElementById(i),f2=x=>(Math.round(x*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
+function calc(){const v=Math.max(0,+$("v").value||0),u=$("u").value,i=F.toIn(v,u);
+ $("big").textContent=f2(F.from(i,"cm"))+"cm";$("bsub").textContent=f2(v)+$("u").selectedOptions[0].text;
+ $("oin").textContent=f2(i);$("ocm").textContent=f2(F.from(i,"cm"));$("oft").textContent=f2(F.from(i,"ft"));$("om").textContent=f2(F.from(i,"m"));
+ const s=F.screen(Math.max(0,+$("d").value||0),$("ar").value);$("sz").textContent=`横 ${f2(s.w)}cm × 縦 ${f2(s.h)}cm`;$("szs").textContent="画面の部分だけの大きさです(枠は含みません)";}
+["v","u","d","ar"].forEach(i=>$(i).addEventListener("input",calc));calc();}
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ローン返済シミュレーション(元利均等・元金均等・総返済額)</title>
+<link rel="canonical" href="https://subaru-satou.github.io/free-tools/loan/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ローン返済シミュレーション(元利均等・元金均等・総返済額)">
+<meta property="og:description" content="借入額・金利・返済期間から、毎月の返済額、総返済額、利息の合計を計算します。元利均等返済と元金均等返済を比べられる無料ツールです。住宅ローン、車のローンに。登録不要。">
+<meta property="og:url" content="https://subaru-satou.github.io/free-tools/loan/">
+<meta name="description" content="借入額・金利・返済期間から、毎月の返済額、総返済額、利息の合計を計算します。元利均等返済と元金均等返済を比べられる無料ツールです。住宅ローン、車のローンに。登録不要。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0d0c);--ink:light-dark(#0b0d0c,#f2f5f3);--sub:light-dark(#4a524e,#a9b3ae);--mint:light-dark(#b8f5d0,#1d5a3a);--line:light-dark(#dfe5e1,#26302b);--card:light-dark(#f5f8f6,#141816)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:18px}
+nav a{color:var(--sub);text-decoration:none;margin-inline-start:16px;font-size:15px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 8px}
+.lead{color:var(--sub);margin:0 0 20px;max-width:60ch}
+.main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:340px;font:16px/1.8 "Noto Sans JP",sans-serif;padding:16px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus,select:focus,button:focus-visible,input:focus{outline:3px solid #3ccf7f;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button,select,input{font:16px "Noto Sans JP",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink)}
+button{cursor:pointer}
+.big{background:var(--mint);border-radius:14px;padding:24px}
+.big .t{font:700 clamp(48px,8vw,76px)/1 "Space Grotesk",sans-serif}
+.big .u{font-size:15px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.box{background:var(--card);border-radius:10px;padding:14px}
+.box .n{font:700 28px/1.1 "Space Grotesk",sans-serif}
+.box .l{font-size:13px;color:var(--sub)}
+.fit{margin-top:14px;display:grid;gap:8px}
+.bar{background:var(--card);border-radius:8px;overflow:hidden;position:relative;height:36px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--mint)}
+.bar span{position:relative;display:flex;justify-content:space-between;padding:0 12px;line-height:36px;font-size:14px}
+.bar.over i{background:#f3a0a0}
+.ad{text-align:center;margin:20px 0;min-height:250px}.ad-label{font-size:11px;opacity:.6;margin-bottom:4px}
+h2{font-size:24px;margin:0 0 10px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:720px){.how{grid-template-columns:minmax(0,1fr)}}
+.how p{margin:0;color:var(--sub)}
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+footer a{color:var(--sub)}
+.note{font-size:13px;color:var(--sub)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.more{margin:0;padding-left:1.2em}.more li{padding:6px 0}.more a{color:var(--ink)}
+</style>
+<style>
+.ans{font:700 clamp(26px,4.5vw,38px)/1.2 "Noto Sans JP",sans-serif;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><b>ローン返済計算</b><nav><a href="../">ほかの道具</a><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav></div></header>
+
+<main class="band"><div class="wrap">
+<h1>ローン返済計算</h1>
+<p class="lead">借りる金額と金利、返す年数を入れると、毎月いくら返すか、利息が全部でいくらかが分かります。</p>
+
+<div class="main">
+<div><div class="box">
+<div class="row"><span class="note" style="align-self:center">借入額</span><input id="p" type="number" min="0" value="3000" style="width:130px" aria-label="借入額(万円)"><span class="note" style="align-self:center">万円</span></div>
+<div class="row"><span class="note" style="align-self:center">年利</span><input id="r" type="number" min="0" step="0.01" value="1.0" style="width:100px" aria-label="年利(%)"><span class="note" style="align-self:center">%</span>
+<span class="note" style="align-self:center">期間</span><input id="y" type="number" min="1" max="50" value="35" style="width:90px" aria-label="返済期間(年)"><span class="note" style="align-self:center">年</span></div>
+<div class="row"><select id="m" aria-label="返済方法"><option value="eq">元利均等(毎月同じ額)</option><option value="pr">元金均等(だんだん減る)</option></select></div>
+</div>
+<p class="note">ボーナス返済、手数料、保証料は含みません。実際の返済額は金融機関で確かめてください。</p></div>
+<div>
+<div class="big"><div class="u" id="bl">毎月の返済額</div><div class="t" id="big">0円</div><div class="u" id="bsub"></div></div>
+<div class="grid">
+<div class="box"><div class="n" id="tot">0</div><div class="l">総返済額</div></div>
+<div class="box"><div class="n" id="int">0</div><div class="l">利息の合計</div></div>
+<div class="box"><div class="n" id="alt">0</div><div class="l" id="altl">もう一方の方法なら</div></div>
+<div class="box"><div class="n" id="diff">0</div><div class="l">利息の差</div></div>
+</div></div></div>
+
+<div class="ad"><div class="ad-label">スポンサーリンク</div><!-- admax --><script>(function(){var id=window.matchMedia("(max-width: 767px)").matches?"315ed0d5ee9e84a8cc2454a1a5d31865":"9457b8108b75078dcaf32fe64f576a1d";document.write('<script src="https://adm.shinobi.jp/s/'+id+'"><\/script>');})();</script><!-- admax --></div>
+
+<section id="how"><h2>使い方</h2>
+<div class="how">
+<div><b>1. 借りる額を入れる</b><p>借入額を万円で、年利を%で、返す年数を入れます。</p></div>
+<div><b>2. 返し方を選ぶ</b><p>元利均等は毎月同じ額、元金均等は最初が多く、だんだん減ります。</p></div>
+<div><b>3. 比べる</b><p>もう一方の返し方だと利息がいくら違うかも出ます。</p></div>
+</div></section>
+
+<div class="ad"><div class="ad-label">スポンサーリンク</div><!-- admax --><script>(function(){var id=window.matchMedia("(max-width: 767px)").matches?"315ed0d5ee9e84a8cc2454a1a5d31865":"9457b8108b75078dcaf32fe64f576a1d";document.write('<script src="https://adm.shinobi.jp/s/'+id+'"><\/script>');})();</script><!-- admax --></div>
+
+<section id="faq"><h2>よくある質問</h2>
+<p><b>元利均等と元金均等、どちらが得?</b><br>利息の合計は元金均等のほうが少なくなります。ただ最初の返済額が多いので、毎月の負担を一定にしたいなら元利均等です。</p>
+<p><b>計算式は?</b><br>元利均等の毎月の返済額は、借入額×月利÷(1−(1+月利)のマイナス返済回数乗)です。月利は年利÷12です。</p>
+<p><b>金利0%のときは?</b><br>利息はかからず、借入額を返済回数で割った額になります。</p>
+</section>
+
+<section id="more"><h2>ほかの道具</h2>
+<ul class="more"><li><a href="../tool/">台本の読み上げ時間計算</a></li><li><a href="../wareki/">和暦・西暦 変換と年齢早見表</a></li><li><a href="../nissuu/">日数計算</a></li><li><a href="../zei/">消費税・割引計算</a></li><li><a href="../warikan/">割り勘計算</a></li><li><a href="../age/">年齢計算</a></li><li><a href="../kyuyo/">時給・月給・年収の換算</a></li><li><a href="../bmi/">BMI・適正体重の計算</a></li><li><a href="../percent/">パーセント計算</a></li><li><a href="../tsubo/">坪・平米・畳の換算</a></li><li><a href="../jikan/">勤務時間・時間の足し算</a></li><li><a href="../tsumitate/">積立・複利計算</a></li><li><a href="../suimin/">睡眠時間計算</a></li><li><a href="../inch/">インチ・センチ換算</a></li><li><a href="../game/">星くずほうき便(ミニゲーム)</a></li></ul></section>
+</div></main>
+
+<footer class="band"><div class="wrap">ローン返済計算 · <a href="../">ほかの道具</a> · <a href="../privacy.html">プライバシーポリシー</a></div></footer>
+
+<script>
+const F={
+ eq:(P,ry,y)=>{const n=y*12,i=ry/100/12;const pay=i===0?P/n:P*i/(1-Math.pow(1+i,-n));return{first:pay,total:pay*n}},
+ pr:(P,ry,y)=>{const n=y*12,i=ry/100/12,b=P/n;let t=0;for(let k=0;k<n;k++)t+=b+(P-b*k)*i;return{first:b+P*i,total:t}}
+};
+if(typeof document!=="undefined"){
+const $=i=>document.getElementById(i),yen=n=>Math.round(n).toLocaleString()+"円";
+function calc(){const P=Math.max(0,+$("p").value||0)*10000,r=Math.max(0,+$("r").value||0),y=Math.max(1,+$("y").value||1),m=$("m").value;
+ const a=F[m](P,r,y),b=F[m==="eq"?"pr":"eq"](P,r,y);
+ $("bl").textContent=m==="eq"?"毎月の返済額":"1回目の返済額";$("big").textContent=yen(a.first);
+ $("bsub").textContent=`${y*12}回払い · 年利${r}%`;$("tot").textContent=yen(a.total);$("int").textContent=yen(a.total-P);
+ $("altl").textContent=(m==="eq"?"元金均等":"元利均等")+"の総返済額";$("alt").textContent=yen(b.total);$("diff").textContent=yen(Math.abs(a.total-b.total));}
+["p","r","y","m"].forEach(i=>$(i).addEventListener("input",calc));calc();}
+</script>
+</body>
+</html>
